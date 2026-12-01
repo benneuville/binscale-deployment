@@ -159,18 +159,41 @@ consumer_latency_events = {}  # { group: { uid: [LatencyEvent] } }
 # PARSING FUNCTIONS
 # ============================================
 
-def pulled_data_from_prometheus(line):
+def _parse_prometheus_json(line, line_number=None):
+    marker = "Pulled data from Prometheus :"
+    data = line.split(marker, 1)[1]
+    json_start = data.find('[')
+    json_end = data.rfind(']')
+    json_str = data[json_start:json_end+1]
+    json_str = json_str.replace("\\", "\"")
+
+    try:
+        return json.loads(json_str)
+    except json.JSONDecodeError as error:
+        source_column = line.find(marker) + len(marker) + json_start + error.pos + 1
+        location = (
+            f"controller log line {line_number}, column {source_column}"
+            if line_number is not None
+            else f"input column {source_column}"
+        )
+        context_start = max(error.pos - 40, 0)
+        context_end = min(error.pos + 40, len(json_str))
+        context = json_str[context_start:context_end]
+        pointer = " " * (error.pos - context_start) + "^"
+        raise ValueError(
+            f"Invalid Prometheus JSON at {location} "
+            f"(JSON line {error.lineno}, column {error.colno}, character {error.pos}): "
+            f"{error.msg}\n{context}\n{pointer}"
+        ) from error
+
+
+def pulled_data_from_prometheus(line, line_number=None):
     # Extraction du timestamp de la ligne de log
     log_timestamp_str = line.split(" - ")[0].split("INFO")[0].strip()
     log_timestamp = datetime.strptime(log_timestamp_str, '%Y-%m-%d %H:%M:%S')
 
     # Extraction de la partie JSON
-    data = line.split("Pulled data from Prometheus :")[1]
-    json_start = data.find('[')
-    json_end = data.rfind(']')
-    json_str = data[json_start:json_end+1]
-    json_str = json_str.replace("\\", "\"")
-    data_list = json.loads(json_str)
+    data_list = _parse_prometheus_json(line, line_number)
 
     
     prometheus_data_list = []
@@ -238,18 +261,13 @@ def pulled_data_from_prometheus(line):
 
     return prometheus_data_list
 
-def pulled_data_from_prometheus_for_nb_consumer(line):
+def pulled_data_from_prometheus_for_nb_consumer(line, line_number=None):
     # Extraction du timestamp de la ligne de log
     log_timestamp_str = line.split(" - ")[0].split("INFO")[0].strip()
     log_timestamp = datetime.strptime(log_timestamp_str, '%Y-%m-%d %H:%M:%S')
 
     # Extraction de la partie JSON
-    data = line.split("Pulled data from Prometheus :")[1]
-    json_start = data.find('[')
-    json_end = data.rfind(']')
-    json_str = data[json_start:json_end+1]
-    json_str = json_str.replace("\\", "\"")
-    data_list = json.loads(json_str)
+    data_list = _parse_prometheus_json(line, line_number)
 
     
     prometheus_data_list = []
@@ -1271,12 +1289,14 @@ if __name__ == "__main__":
     nb_cons_controller_decision_taked = {}
 
     with open(ctrl_file_path, 'r') as file:
-        for line in file:
+        for line_number, line in enumerate(file, start=1):
             if "Pulled data from Prometheus" in line:
                 log_timestamp_str = line.split(" - ")[0].split("INFO")[0].strip()
                 log_timestamp = datetime.strptime(log_timestamp_str, '%Y-%m-%d %H:%M:%S')
-                prometheus_data_list.append(pulled_data_from_prometheus(line))
-                prometheus_data_for_nb_consumer.append(pulled_data_from_prometheus_for_nb_consumer(line))
+                prometheus_data_list.append(pulled_data_from_prometheus(line, line_number))
+                prometheus_data_for_nb_consumer.append(
+                    pulled_data_from_prometheus_for_nb_consumer(line, line_number)
+                )
                 prometheus_except.append({"timestamp": log_timestamp, "exception": 0})
             elif "MetricResultEmptyException" in line:
                 log_timestamp_str = line.split(" - ")[0].split("WARN")[0].strip()
