@@ -3,14 +3,17 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: latencygroup1-config
+  name: latencyehancedgroup1-config
   namespace: default
 data:
-  latencygroup1.yaml: |
+  latencyehancedgroup1.yaml: |
     output:
 
-    - name: topic-latency-2
-      ratio: 1 
+    - name: topic-latency-ehanced-3
+      ratio: 0.5 
+
+    - name: topic-latency-ehanced-4
+      ratio: 0.5 
 
     - name: final-queue
       ratio: 1 
@@ -20,12 +23,12 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: latency-1
+  name: latency-ehanced-1
   namespace: default
   labels:
     app: latency
     context: experience
-    instance: latency-1
+    instance: latency-ehanced-1
 spec:
   replicas: 1
   selector:
@@ -39,7 +42,7 @@ spec:
         context: experience
     spec:
       containers:
-        - name: latency-1
+        - name: latency-ehanced-1
           image: docker.io/benneuville/binscale:latest
           imagePullPolicy: IfNotPresent
           command: ["java", "$(JAVA_OPTS)", "-jar", "/app/consumer.jar"]
@@ -52,9 +55,9 @@ spec:
             - name: BOOTSTRAP_SERVERS
               value: my-cluster-kafka-bootstrap.default.svc.cluster.local:9092
             - name: TOPIC
-              value: topic-latency-1
+              value: topic-latency-ehanced-1
             - name: GROUP_ID
-              value: latencygroup1
+              value: latencyehancedgroup1
             - name: MESSAGE_COUNT
               value: "1000000"
             - name: CONSUMPTION_RATE
@@ -75,14 +78,14 @@ spec:
               value: "custom"
 
             - name: TOPICS_DISTRIBUTION_CONFIG_PATH
-              value: "/config/latencygroup1.yaml"
+              value: "/config/latencyehancedgroup1.yaml"
           volumeMounts:
-            - name: latencygroup1-config
+            - name: latencyehancedgroup1-config
               mountPath: /config
       volumes:
-        - name: latencygroup1-config
+        - name: latencyehancedgroup1-config
           configMap:
-            name: latencygroup1-config
+            name: latencyehancedgroup1-config
 
 ---
 
@@ -90,14 +93,17 @@ spec:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: latencygroup2-config
+  name: latencyehancedgroup2-config
   namespace: default
 data:
-  latencygroup2.yaml: |
+  latencyehancedgroup2.yaml: |
     output:
 
-    - name: topic-latency-3
-      ratio: 1 
+    - name: topic-latency-ehanced-5
+      ratio: 0.5 
+
+    - name: topic-latency-ehanced-6
+      ratio: 0.5 
 
     - name: final-queue
       ratio: 1 
@@ -107,12 +113,12 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: latency-2
+  name: latency-ehanced-2
   namespace: default
   labels:
     app: latency
     context: experience
-    instance: latency-2
+    instance: latency-ehanced-2
 spec:
   replicas: 1
   selector:
@@ -126,7 +132,7 @@ spec:
         context: experience
     spec:
       containers:
-        - name: latency-2
+        - name: latency-ehanced-2
           image: docker.io/benneuville/binscale:latest
           imagePullPolicy: IfNotPresent
           command: ["java", "$(JAVA_OPTS)", "-jar", "/app/consumer.jar"]
@@ -139,9 +145,9 @@ spec:
             - name: BOOTSTRAP_SERVERS
               value: my-cluster-kafka-bootstrap.default.svc.cluster.local:9092
             - name: TOPIC
-              value: topic-latency-2
+              value: topic-latency-ehanced-2
             - name: GROUP_ID
-              value: latencygroup2
+              value: latencyehancedgroup2
             - name: MESSAGE_COUNT
               value: "1000000"
             - name: CONSUMPTION_RATE
@@ -162,14 +168,14 @@ spec:
               value: "custom"
 
             - name: TOPICS_DISTRIBUTION_CONFIG_PATH
-              value: "/config/latencygroup2.yaml"
+              value: "/config/latencyehancedgroup2.yaml"
           volumeMounts:
-            - name: latencygroup2-config
+            - name: latencyehancedgroup2-config
               mountPath: /config
       volumes:
-        - name: latencygroup2-config
+        - name: latencyehancedgroup2-config
           configMap:
-            name: latencygroup2-config
+            name: latencyehancedgroup2-config
 
 ---
 
@@ -177,11 +183,14 @@ spec:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: latencygroup3-config
+  name: latencyehancedgroup3-config
   namespace: default
 data:
-  latencygroup3.yaml: |
+  latencyehancedgroup3.yaml: |
     output:
+
+    - name: topic-latency-ehanced-7
+      ratio: 1 
 
     - name: final-queue
       ratio: 1 
@@ -191,12 +200,12 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: latency-3
+  name: latency-ehanced-3
   namespace: default
   labels:
     app: latency
     context: experience
-    instance: latency-3
+    instance: latency-ehanced-3
 spec:
   replicas: 1
   selector:
@@ -210,7 +219,7 @@ spec:
         context: experience
     spec:
       containers:
-        - name: latency-3
+        - name: latency-ehanced-3
           image: docker.io/benneuville/binscale:latest
           imagePullPolicy: IfNotPresent
           command: ["java", "$(JAVA_OPTS)", "-jar", "/app/consumer.jar"]
@@ -223,9 +232,9 @@ spec:
             - name: BOOTSTRAP_SERVERS
               value: my-cluster-kafka-bootstrap.default.svc.cluster.local:9092
             - name: TOPIC
-              value: topic-latency-3
+              value: topic-latency-ehanced-3
             - name: GROUP_ID
-              value: latencygroup3
+              value: latencyehancedgroup3
             - name: MESSAGE_COUNT
               value: "1000000"
             - name: CONSUMPTION_RATE
@@ -246,14 +255,350 @@ spec:
               value: "custom"
 
             - name: TOPICS_DISTRIBUTION_CONFIG_PATH
-              value: "/config/latencygroup3.yaml"
+              value: "/config/latencyehancedgroup3.yaml"
           volumeMounts:
-            - name: latencygroup3-config
+            - name: latencyehancedgroup3-config
               mountPath: /config
       volumes:
-        - name: latencygroup3-config
+        - name: latencyehancedgroup3-config
           configMap:
-            name: latencygroup3-config
+            name: latencyehancedgroup3-config
+
+---
+
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: latencyehancedgroup4-config
+  namespace: default
+data:
+  latencyehancedgroup4.yaml: |
+    output:
+
+    - name: topic-latency-ehanced-7
+      ratio: 1 
+
+    - name: final-queue
+      ratio: 1 
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: latency-ehanced-4
+  namespace: default
+  labels:
+    app: latency
+    context: experience
+    instance: latency-ehanced-4
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: latency
+      context: experience
+  template:
+    metadata:
+      labels:
+        app: latency
+        context: experience
+    spec:
+      containers:
+        - name: latency-ehanced-4
+          image: docker.io/benneuville/binscale:latest
+          imagePullPolicy: IfNotPresent
+          command: ["java", "$(JAVA_OPTS)", "-jar", "/app/consumer.jar"]
+          ports:
+            - containerPort: 8080
+              name: brom
+          env:
+            - name: JAVA_OPTS
+              value: "-Dnetworkaddress.cache.ttl=0 -Dnetworkaddress.cache.negative.ttl=0"
+            - name: BOOTSTRAP_SERVERS
+              value: my-cluster-kafka-bootstrap.default.svc.cluster.local:9092
+            - name: TOPIC
+              value: topic-latency-ehanced-4
+            - name: GROUP_ID
+              value: latencyehancedgroup4
+            - name: MESSAGE_COUNT
+              value: "1000000"
+            - name: CONSUMPTION_RATE
+              value: "200"
+            - name: SCALE
+              value: "3"
+            - name: SHAPE
+              value: "2.75"
+            - name: TIME_TO_COMMIT
+              value: "50"
+            - name: WSLA
+              value: "500"
+            - name: ASYNC_COMMIT
+              value: "False"
+
+
+            - name: PROCESSING_STRATEGY
+              value: "custom"
+
+            - name: TOPICS_DISTRIBUTION_CONFIG_PATH
+              value: "/config/latencyehancedgroup4.yaml"
+          volumeMounts:
+            - name: latencyehancedgroup4-config
+              mountPath: /config
+      volumes:
+        - name: latencyehancedgroup4-config
+          configMap:
+            name: latencyehancedgroup4-config
+
+---
+
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: latencyehancedgroup5-config
+  namespace: default
+data:
+  latencyehancedgroup5.yaml: |
+    output:
+
+    - name: topic-latency-ehanced-7
+      ratio: 1 
+
+    - name: final-queue
+      ratio: 1 
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: latency-ehanced-5
+  namespace: default
+  labels:
+    app: latency
+    context: experience
+    instance: latency-ehanced-5
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: latency
+      context: experience
+  template:
+    metadata:
+      labels:
+        app: latency
+        context: experience
+    spec:
+      containers:
+        - name: latency-ehanced-5
+          image: docker.io/benneuville/binscale:latest
+          imagePullPolicy: IfNotPresent
+          command: ["java", "$(JAVA_OPTS)", "-jar", "/app/consumer.jar"]
+          ports:
+            - containerPort: 8080
+              name: brom
+          env:
+            - name: JAVA_OPTS
+              value: "-Dnetworkaddress.cache.ttl=0 -Dnetworkaddress.cache.negative.ttl=0"
+            - name: BOOTSTRAP_SERVERS
+              value: my-cluster-kafka-bootstrap.default.svc.cluster.local:9092
+            - name: TOPIC
+              value: topic-latency-ehanced-5
+            - name: GROUP_ID
+              value: latencyehancedgroup5
+            - name: MESSAGE_COUNT
+              value: "1000000"
+            - name: CONSUMPTION_RATE
+              value: "200"
+            - name: SCALE
+              value: "3"
+            - name: SHAPE
+              value: "2.75"
+            - name: TIME_TO_COMMIT
+              value: "50"
+            - name: WSLA
+              value: "500"
+            - name: ASYNC_COMMIT
+              value: "False"
+
+
+            - name: TOPICS_DISTRIBUTION_CONFIG_PATH
+              value: "/config/latencyehancedgroup5.yaml"
+          volumeMounts:
+            - name: latencyehancedgroup5-config
+              mountPath: /config
+      volumes:
+        - name: latencyehancedgroup5-config
+          configMap:
+            name: latencyehancedgroup5-config
+
+---
+
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: latencyehancedgroup6-config
+  namespace: default
+data:
+  latencyehancedgroup6.yaml: |
+    output:
+
+    - name: topic-latency-ehanced-7
+      ratio: 1 
+
+    - name: final-queue
+      ratio: 1 
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: latency-ehanced-6
+  namespace: default
+  labels:
+    app: latency
+    context: experience
+    instance: latency-ehanced-6
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: latency
+      context: experience
+  template:
+    metadata:
+      labels:
+        app: latency
+        context: experience
+    spec:
+      containers:
+        - name: latency-ehanced-6
+          image: docker.io/benneuville/binscale:latest
+          imagePullPolicy: IfNotPresent
+          command: ["java", "$(JAVA_OPTS)", "-jar", "/app/consumer.jar"]
+          ports:
+            - containerPort: 8080
+              name: brom
+          env:
+            - name: JAVA_OPTS
+              value: "-Dnetworkaddress.cache.ttl=0 -Dnetworkaddress.cache.negative.ttl=0"
+            - name: BOOTSTRAP_SERVERS
+              value: my-cluster-kafka-bootstrap.default.svc.cluster.local:9092
+            - name: TOPIC
+              value: topic-latency-ehanced-6
+            - name: GROUP_ID
+              value: latencyehancedgroup6
+            - name: MESSAGE_COUNT
+              value: "1000000"
+            - name: CONSUMPTION_RATE
+              value: "200"
+            - name: SCALE
+              value: "3"
+            - name: SHAPE
+              value: "2.75"
+            - name: TIME_TO_COMMIT
+              value: "50"
+            - name: WSLA
+              value: "500"
+            - name: ASYNC_COMMIT
+              value: "False"
+
+
+            - name: TOPICS_DISTRIBUTION_CONFIG_PATH
+              value: "/config/latencyehancedgroup6.yaml"
+          volumeMounts:
+            - name: latencyehancedgroup6-config
+              mountPath: /config
+      volumes:
+        - name: latencyehancedgroup6-config
+          configMap:
+            name: latencyehancedgroup6-config
+
+---
+
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: latencyehancedgroup7-config
+  namespace: default
+data:
+  latencyehancedgroup7.yaml: |
+    output:
+
+    - name: final-queue
+      ratio: 1 
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: latency-ehanced-7
+  namespace: default
+  labels:
+    app: latency
+    context: experience
+    instance: latency-ehanced-7
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: latency
+      context: experience
+  template:
+    metadata:
+      labels:
+        app: latency
+        context: experience
+    spec:
+      containers:
+        - name: latency-ehanced-7
+          image: docker.io/benneuville/binscale:latest
+          imagePullPolicy: IfNotPresent
+          command: ["java", "$(JAVA_OPTS)", "-jar", "/app/consumer.jar"]
+          ports:
+            - containerPort: 8080
+              name: brom
+          env:
+            - name: JAVA_OPTS
+              value: "-Dnetworkaddress.cache.ttl=0 -Dnetworkaddress.cache.negative.ttl=0"
+            - name: BOOTSTRAP_SERVERS
+              value: my-cluster-kafka-bootstrap.default.svc.cluster.local:9092
+            - name: TOPIC
+              value: topic-latency-ehanced-7
+            - name: GROUP_ID
+              value: latencyehancedgroup7
+            - name: MESSAGE_COUNT
+              value: "1000000"
+            - name: CONSUMPTION_RATE
+              value: "400"
+            - name: SCALE
+              value: "3"
+            - name: SHAPE
+              value: "2.75"
+            - name: TIME_TO_COMMIT
+              value: "50"
+            - name: WSLA
+              value: "500"
+            - name: ASYNC_COMMIT
+              value: "False"
+
+
+            - name: TOPICS_DISTRIBUTION_CONFIG_PATH
+              value: "/config/latencyehancedgroup7.yaml"
+          volumeMounts:
+            - name: latencyehancedgroup7-config
+              mountPath: /config
+      volumes:
+        - name: latencyehancedgroup7-config
+          configMap:
+            name: latencyehancedgroup7-config
 
 ---
 apiVersion: monitoring.coreos.com/v1
@@ -271,9 +616,13 @@ spec:
 #      - key: app
 #        operator: In
 #        values:
-#            - "latency-1"
-#            - "latency-2"
-#            - "latency-3"
+#            - "latency-ehanced-1"
+#            - "latency-ehanced-2"
+#            - "latency-ehanced-3"
+#            - "latency-ehanced-4"
+#            - "latency-ehanced-5"
+#            - "latency-ehanced-6"
+#            - "latency-ehanced-7"
   namespaceSelector:
     matchNames:
       - default

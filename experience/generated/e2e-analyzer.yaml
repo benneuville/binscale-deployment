@@ -6,7 +6,9 @@ metadata:
 data:
   e2e-analyzer-config.yaml: |
     topics: 
-        - name: topic-latency-1
+        - name: topic-latency-ehanced-1
+    
+        - name: topic-latency-ehanced-2
     
         - name: final-queue
 
