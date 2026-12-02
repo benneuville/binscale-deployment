@@ -136,7 +136,7 @@ controller:
     fdown: 0.6
   # #############################
     wsla_mode: e2e # local, e2e
-    wsla: 1000
+    wsla: 2000
     rebalancing_time: 1
     time_to_start_consumer: 3
     initial_size: 1
