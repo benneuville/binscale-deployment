@@ -11,6 +11,7 @@ DEFAULT_INPUT_GRAPH_FOLDER="./experience/generator/graphs/"
 DEFAULT_QUEUE_NAME="default"
 
 SSH_CONFIG_FILE="$HOME/.ssh/config"
+SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 
 NUM_NODES=$DEFAULT_NODES
 OUTPUT_DIR=$DEFAULT_OUTPUT_DIR
@@ -24,6 +25,9 @@ USERNAME=""
 IMAGE_TAG="latest"
 AUTH_TOKEN=""
 TOKENIZED_GIT_REPO=""
+DOCKERHUB_USERNAME=""
+DOCKER_TOKEN_FILE=".docker-token"
+DOCKERHUB_TOKEN=""
 
 master_node=""
 is_analyze_mode=true
@@ -36,6 +40,7 @@ usage() {
     echo "Usage: $0 [OPTIONS]"
     echo "Deploy complete experience on Grid5000."
     echo "[INFO] Authentification : github could restrict access to repository. Create a token and add it to '.git-token' file at the root of the repository and use the '--auth-token' flag."
+    echo "[INFO] Docker Hub : provide a username with '--docker-auth' or '-da'; the read-only access token is read from '.docker-token' in the current directory."
     echo ""
     echo "Options:"
     echo "  -n, --nodes NUM                 Number of nodes to deploy (default: $DEFAULT_NODES)"
@@ -54,6 +59,7 @@ usage() {
     echo "  -k, --keep-alive                Keep the deployed nodes alive after the experience (for debugging)"
     echo "  -t, --token TOKEN               GitHub token for private repository access (no default)"
     echo "  -at, --auth-token               Use the token in '.git-token' at the root of the repository"
+    echo "  -da, --docker-auth USER         Docker Hub username; token is read from .docker-token in the current directory"
     echo ""
     echo "  -h, --help           for help"
     echo ""
@@ -121,6 +127,10 @@ while [[ "$#" -gt 0 ]]; do
         -at|--auth-token)
             AUTH_TOKEN=$(cat .git-token)"@"
             ;;
+        -da|--docker-auth)
+            DOCKERHUB_USERNAME="$2"
+            shift
+            ;;
         -h|--help)
             usage
             ;;
@@ -146,6 +156,22 @@ if ! [[ "$NUM_NODES" =~ ^[0-9]+$ ]]; then
     exit 1
 fi
 
+if [[ -z "$DOCKERHUB_USERNAME" ]]; then
+    echo "Error: Docker Hub username is required (-da or --docker-auth)." >&2
+    exit 1
+fi
+
+if [[ ! -r "$DOCKER_TOKEN_FILE" ]]; then
+    echo "Error: Docker Hub token file is not readable: $DOCKER_TOKEN_FILE" >&2
+    exit 1
+fi
+
+DOCKERHUB_TOKEN=$(tr -d '\r\n' < "$DOCKER_TOKEN_FILE")
+if [[ -z "$DOCKERHUB_TOKEN" ]]; then
+    echo "Error: Docker Hub token file is empty: $DOCKER_TOKEN_FILE" >&2
+    exit 1
+fi
+
 printf "🚂🚋\033[1;75m-EXPERIENCE : GRID'5000 \033[0m🚋\n"
 printf "\033[38;5;8m###############################\033[0m \n"
 sleep .5
@@ -159,6 +185,7 @@ printf " \033[33m▣\033[1;33m Grid5000 site name\033[0m [$SITE_NAME]\n"
 printf " \033[33m▣\033[1;33m Grid5000 username\033[0m [$USERNAME]\n"
 printf " \033[33m▣\033[1;33m Grid5000 queue name\033[0m [$QUEUE_NAME]\n"
 printf " \033[33m▣\033[1;33m Docker image tag\033[0m [$IMAGE_TAG]\n"
+printf " \033[33m▣\033[1;33m Docker Hub username\033[0m [$DOCKERHUB_USERNAME]\n"
 
 
 no_scheme="${GIT_REPO#https://}"
@@ -428,6 +455,58 @@ sleep 10
 printf "\033[2K"
 printf "\r\033[38;5;36m ▣ Worker nodes have joined the cluster.\033[0m\n"
 
+printf "\033[38;5;8m ◻ Configuring Docker Hub pull secret \033[0m"
+if ! command -v base64 >/dev/null 2>&1; then
+    echo " base64 is required to configure Docker Hub authentication." >&2
+    exit 1
+fi
+
+docker_auth=$(printf '%s:%s' "$DOCKERHUB_USERNAME" "$DOCKERHUB_TOKEN" | base64 | tr -d '\r\n')
+docker_config_file=$(mktemp) || { echo " failed to create a temporary Docker config file." >&2; exit 1; }
+docker_secret_manifest=$(mktemp) || {
+    rm -f "$docker_config_file"
+    echo " failed to create a temporary Kubernetes secret manifest." >&2
+    exit 1
+}
+docker_sa_patch=$(mktemp) || {
+    rm -f "$docker_config_file" "$docker_secret_manifest"
+    echo " failed to create a temporary service account patch." >&2
+    exit 1
+}
+trap 'rm -f -- "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"' EXIT
+
+if ! chmod 600 "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"; then
+    rm -f "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"
+    echo " failed to secure temporary Docker credential files." >&2
+    exit 1
+fi
+printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}\n' "$docker_auth" > "$docker_config_file"
+printf 'imagePullSecrets:\n- name: dockerhub-pull\n' > "$docker_sa_patch"
+
+docker_config_base64=$(base64 < "$docker_config_file" | tr -d '\r\n')
+if [[ -z "$docker_config_base64" ]]; then
+    rm -f "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"
+    echo " failed to encode Docker Hub credentials." >&2
+    exit 1
+fi
+printf 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: dockerhub-pull\n  namespace: default\ntype: kubernetes.io/dockerconfigjson\ndata:\n  .dockerconfigjson: %s\n' "$docker_config_base64" > "$docker_secret_manifest"
+
+if ! ssh "$SITE_NAME.g5k" "ssh root@$master_node 'kubectl apply -f -'" < "$docker_secret_manifest"; then
+    rm -f "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"
+    echo " failed to apply the Docker Hub pull secret." >&2
+    exit 1
+fi
+
+if ! ssh "$SITE_NAME.g5k" "ssh root@$master_node 'kubectl patch serviceaccount default --namespace=default --type=merge --patch-file=/dev/stdin'" < "$docker_sa_patch"; then
+    rm -f "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"
+    echo " failed to configure the default service account for authenticated pulls." >&2
+    exit 1
+fi
+
+rm -f "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"
+printf "\033[2K"
+printf "\r\033[38;5;36m ▣ Docker Hub pull secret configured.\033[0m\n"
+
 echo ""
 printf "\033[38;5;8m ◻ Application deployment \033[0m\n"
 sleep 1
@@ -439,7 +518,6 @@ buff_output_exp="\033[0m Experience results :\033[0m\n"
 
 folders_to_analyze=()
 
-SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 sed -i 's/\r$//' "$SCRIPT_DIR"/log_analysis/*.sh
 
 for file in $INPUT_GRAPH_FOLDER/*.bs.yaml; do
