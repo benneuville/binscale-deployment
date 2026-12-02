@@ -7,7 +7,14 @@ nodes:
       workload: stream #batch
       producer_ack: 0
       delay_ms: 1000
-      input: "defaultArrivalRatesm.csv"
+      input: "parabol_spike.csv"
+  - id: workload-ehanced-2
+    type: workload
+    params:
+      workload: stream #batch
+      producer_ack: 0
+      delay_ms: 1000
+      input: "parabol_spike.csv"
 
 # node consumers
   - id: latency-ehanced-1
@@ -64,6 +71,7 @@ nodes:
       producer_ack: 0
       partitions: 10
       consumption_rate: 200
+      processing_strategy: custom
   - id: latency-ehanced-6
     type: latency
     params:
@@ -74,6 +82,7 @@ nodes:
       producer_ack: 0
       partitions: 10
       consumption_rate: 200
+      processing_strategy: custom
   - id: latency-ehanced-7
     type: latency
     params:
@@ -84,26 +93,36 @@ nodes:
       producer_ack: 0
       partitions: 10
       consumption_rate: 200
+      processing_strategy: custom
 
 # edges
 edges:
   - from: workload-ehanced-1
     to: latency-ehanced-1
     weight: 1
-  - from: latency-ehanced-1
+  - from: workload-ehanced-2
     to: latency-ehanced-2
     weight: 1
-  - from: latency-ehanced-2
+  - from: latency-ehanced-1
     to: latency-ehanced-3
-    weight: 1
-  - from: latency-ehanced-3
+    weight: 0.5
+  - from: latency-ehanced-1
     to: latency-ehanced-4
+    weight: 0.5
+  - from: latency-ehanced-2
+    to: latency-ehanced-5
+    weight: 0.5
+  - from: latency-ehanced-2
+    to: latency-ehanced-6
+    weight: 0.5
+  - from: latency-ehanced-3
+    to: latency-ehanced-7
     weight: 1
   - from: latency-ehanced-4
-    to: latency-ehanced-5
+    to: latency-ehanced-7
     weight: 1
   - from: latency-ehanced-5
-    to: latency-ehanced-6
+    to: latency-ehanced-7
     weight: 1
   - from: latency-ehanced-6
     to: latency-ehanced-7
