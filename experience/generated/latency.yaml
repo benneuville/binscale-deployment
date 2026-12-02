@@ -9,11 +9,8 @@ data:
   latencyehancedgroup1.yaml: |
     output:
 
-    - name: topic-latency-ehanced-3
-      ratio: 0.5 
-
-    - name: topic-latency-ehanced-4
-      ratio: 0.5 
+    - name: topic-latency-ehanced-2
+      ratio: 1 
 
     - name: final-queue
       ratio: 1 
@@ -99,11 +96,8 @@ data:
   latencyehancedgroup2.yaml: |
     output:
 
-    - name: topic-latency-ehanced-5
-      ratio: 0.5 
-
-    - name: topic-latency-ehanced-6
-      ratio: 0.5 
+    - name: topic-latency-ehanced-3
+      ratio: 1 
 
     - name: final-queue
       ratio: 1 
@@ -189,7 +183,7 @@ data:
   latencyehancedgroup3.yaml: |
     output:
 
-    - name: topic-latency-ehanced-7
+    - name: topic-latency-ehanced-4
       ratio: 1 
 
     - name: final-queue
@@ -276,7 +270,7 @@ data:
   latencyehancedgroup4.yaml: |
     output:
 
-    - name: topic-latency-ehanced-7
+    - name: topic-latency-ehanced-5
       ratio: 1 
 
     - name: final-queue
@@ -363,7 +357,7 @@ data:
   latencyehancedgroup5.yaml: |
     output:
 
-    - name: topic-latency-ehanced-7
+    - name: topic-latency-ehanced-6
       ratio: 1 
 
     - name: final-queue
@@ -424,6 +418,9 @@ spec:
             - name: ASYNC_COMMIT
               value: "False"
 
+
+            - name: PROCESSING_STRATEGY
+              value: "custom"
 
             - name: TOPICS_DISTRIBUTION_CONFIG_PATH
               value: "/config/latencyehancedgroup5.yaml"
@@ -509,6 +506,9 @@ spec:
               value: "False"
 
 
+            - name: PROCESSING_STRATEGY
+              value: "custom"
+
             - name: TOPICS_DISTRIBUTION_CONFIG_PATH
               value: "/config/latencyehancedgroup6.yaml"
           volumeMounts:
@@ -577,7 +577,7 @@ spec:
             - name: MESSAGE_COUNT
               value: "1000000"
             - name: CONSUMPTION_RATE
-              value: "400"
+              value: "200"
             - name: SCALE
               value: "3"
             - name: SHAPE
@@ -589,6 +589,9 @@ spec:
             - name: ASYNC_COMMIT
               value: "False"
 
+
+            - name: PROCESSING_STRATEGY
+              value: "custom"
 
             - name: TOPICS_DISTRIBUTION_CONFIG_PATH
               value: "/config/latencyehancedgroup7.yaml"

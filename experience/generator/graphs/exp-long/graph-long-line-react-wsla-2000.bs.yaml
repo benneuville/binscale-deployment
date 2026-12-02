@@ -64,6 +64,7 @@ nodes:
       producer_ack: 0
       partitions: 10
       consumption_rate: 200
+      processing_strategy: custom
   - id: latency-ehanced-6
     type: latency
     params:
@@ -74,6 +75,7 @@ nodes:
       producer_ack: 0
       partitions: 10
       consumption_rate: 200
+      processing_strategy: custom
   - id: latency-ehanced-7
     type: latency
     params:
@@ -84,6 +86,7 @@ nodes:
       producer_ack: 0
       partitions: 10
       consumption_rate: 200
+      processing_strategy: custom
 
 # edges
 edges:
