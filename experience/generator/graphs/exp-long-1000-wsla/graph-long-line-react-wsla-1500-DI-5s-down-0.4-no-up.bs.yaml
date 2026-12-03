@@ -116,7 +116,7 @@ controller:
   params:
     decision_interval: 5000
   # maybe become a edge parameter
-    fup: 0.9
+    fup: 1
     fdown: 0.4
   # #############################
     wsla_mode: e2e # local, e2e

@@ -116,7 +116,7 @@ controller:
   params:
     decision_interval: 5000
   # maybe become a edge parameter
-    fup: 0.9
+    fup: 1
     fdown: 0.4
   # #############################
     wsla_mode: e2e # local, e2e
@@ -124,7 +124,7 @@ controller:
     rebalancing_time: 1
     time_to_start_consumer: 3
     initial_size: 1
-    scaling_strategy: burst # naive, ehanced, burst, reactive 
+    scaling_strategy: reactive # naive, ehanced, burst, reactive 
     metrics:
       request_time_range: 4
       request_time_unit: "s" # "s", "m", "h"
