@@ -56,6 +56,8 @@ spec:
         app: workload
         context: experience
     spec:
+      imagePullSecrets:
+        - name: dockerhub-pull
       containers:
         - name: java-kafka-producer
           image: docker.io/benneuville/binscale:{{image_tag}}

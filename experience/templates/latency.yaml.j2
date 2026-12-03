@@ -35,6 +35,8 @@ spec:
         app: latency
         context: experience
     spec:
+      imagePullSecrets:
+        - name: dockerhub-pull
       containers:
         - name: {{ node.id }}
           image: docker.io/benneuville/binscale:{{image_tag}}

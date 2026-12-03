@@ -22,6 +22,8 @@ spec:
       labels:
         app: pre-pull-image
     spec:
+      imagePullSecrets:
+        - name: dockerhub-pull
       containers:
       - name: pre-pull
         image: docker.io/benneuville/binscale:{{image_tag}}

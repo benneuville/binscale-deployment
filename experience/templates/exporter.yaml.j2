@@ -32,6 +32,8 @@ spec:
       labels:
         app: exporter
     spec:
+      imagePullSecrets:
+        - name: dockerhub-pull
       containers:
         - name: exporter
           image: docker.io/benneuville/binscale:{{image_tag}}

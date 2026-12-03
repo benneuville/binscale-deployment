@@ -30,6 +30,8 @@ metadata:
     context: experience
 spec:
   serviceAccountName: admin-service-account
+  imagePullSecrets:
+    - name: dockerhub-pull
   restartPolicy: Always
   containers:
     - name: controllerandscaler

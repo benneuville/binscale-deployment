@@ -13,6 +13,8 @@ spec:
       labels:
         app: pgbouncer
     spec:
+      imagePullSecrets:
+        - name: dockerhub-pull
       containers:
       - name: pgbouncer
         image: edoburu/pgbouncer:latest

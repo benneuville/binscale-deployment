@@ -503,7 +503,7 @@ if ! ssh "$SITE_NAME.g5k" "ssh root@$master_node 'kubectl patch serviceaccount d
     exit 1
 fi
 
-for service_account in pre-pull-sa admin-service-account e2e-analyzer-sa; do
+for service_account in pre-pull-sa admin-service-account e2e-analyzer-sa prometheus; do
     if ! ssh "$SITE_NAME.g5k" "ssh root@$master_node 'kubectl get serviceaccount $service_account --namespace=default >/dev/null 2>&1 || kubectl create serviceaccount $service_account --namespace=default'"; then
         rm -f "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"
         echo " failed to create service account '$service_account'." >&2
