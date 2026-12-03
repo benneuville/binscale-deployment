@@ -503,6 +503,20 @@ if ! ssh "$SITE_NAME.g5k" "ssh root@$master_node 'kubectl patch serviceaccount d
     exit 1
 fi
 
+for service_account in pre-pull-sa admin-service-account e2e-analyzer-sa; do
+    if ! ssh "$SITE_NAME.g5k" "ssh root@$master_node 'kubectl get serviceaccount $service_account --namespace=default >/dev/null 2>&1 || kubectl create serviceaccount $service_account --namespace=default'"; then
+        rm -f "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"
+        echo " failed to create service account '$service_account'." >&2
+        exit 1
+    fi
+
+    if ! ssh "$SITE_NAME.g5k" "ssh root@$master_node 'kubectl patch serviceaccount $service_account --namespace=default --type=merge --patch-file=/dev/stdin'" < "$docker_sa_patch"; then
+        rm -f "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"
+        echo " failed to configure service account '$service_account' for authenticated pulls." >&2
+        exit 1
+    fi
+done
+
 rm -f "$docker_config_file" "$docker_secret_manifest" "$docker_sa_patch"
 printf "\033[2K"
 printf "\r\033[38;5;36m ▣ Docker Hub pull secret configured.\033[0m\n"

@@ -45,7 +45,7 @@ spec:
       containers:
         - name: e2e-analyzer
           image: docker.io/benneuville/binscale:{{image_tag}}
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           env:
@@ -142,7 +142,7 @@ spec:
       containers:
         - name: e2e-analyzer
           image: docker.io/benneuville/binscale:{{image_tag}}
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           env:

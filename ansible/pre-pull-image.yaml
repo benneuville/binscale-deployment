@@ -1,0 +1,14 @@
+---
+- name: Pre-pull application image once on each node
+  hosts: localhost
+  become: false
+
+  tasks:
+    - name: Apply image pre-pull DaemonSet
+      command: kubectl apply -f ../experience/generated/pre-pull-image.yaml -n default
+
+    - name: Wait until the image is available on all nodes
+      command: kubectl rollout status daemonset/pre-pull-image --namespace=default --timeout=180s
+
+    - name: Remove the completed pre-pull DaemonSet
+      command: kubectl delete daemonset pre-pull-image --namespace=default --wait=true

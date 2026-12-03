@@ -59,7 +59,7 @@ spec:
       containers:
         - name: java-kafka-producer
           image: docker.io/benneuville/binscale:{{image_tag}}
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           command: ["java", "$(JAVA_OPTS)", "-jar", "/app/producer.jar"]
           env:
             - name: JAVA_OPTS

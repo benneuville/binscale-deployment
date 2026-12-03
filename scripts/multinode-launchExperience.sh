@@ -14,6 +14,18 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
+PREPULL_SENTINEL="/tmp/binscale-image-prepulled-${2//[^a-zA-Z0-9_.-]/_}"
+if [ ! -f "$PREPULL_SENTINEL" ]; then
+    printf "\n\033[1;36m## Pre-pulling image on each cluster node\033[0m\n"
+    if ! ansible-playbook ansible/pre-pull-image.yaml; then
+        exit 1
+    fi
+    if ! touch "$PREPULL_SENTINEL"; then
+        echo "Error: Could not record completion of the image pre-pull." >&2
+        exit 1
+    fi
+fi
+
 printf "\n\033[1;36m## Starting the experience [$1]\033[0m\n"
 ansible-playbook ansible/deploy-app.yaml
 
