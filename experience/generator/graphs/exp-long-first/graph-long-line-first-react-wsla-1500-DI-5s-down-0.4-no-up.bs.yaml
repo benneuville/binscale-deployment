@@ -7,7 +7,7 @@ nodes:
       workload: stream #batch
       producer_ack: 0
       delay_ms: 1000
-      input: "defaultArrivalRatesm.csv"
+      input: "first-600-2h.csv"
 
 # node consumers
   - id: latency-ehanced-1
