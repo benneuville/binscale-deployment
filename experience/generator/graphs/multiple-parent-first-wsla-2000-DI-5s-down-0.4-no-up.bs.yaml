@@ -7,7 +7,14 @@ nodes:
       workload: stream #batch
       producer_ack: 0
       delay_ms: 1000
-      input: "defaultArrivalRatesm.csv"
+      input: "first-600-2h.csv"
+  - id: workload-ehanced-2
+    type: workload
+    params:
+      workload: stream #batch
+      producer_ack: 0
+      delay_ms: 1000
+      input: "first-600-2h.csv"
 
 # node consumers
   - id: latency-ehanced-1
@@ -93,20 +100,29 @@ edges:
   - from: workload-ehanced-1
     to: latency-ehanced-1
     weight: 1
-  - from: latency-ehanced-1
+  - from: workload-ehanced-2
     to: latency-ehanced-2
     weight: 1
-  - from: latency-ehanced-2
+  - from: latency-ehanced-1
     to: latency-ehanced-3
-    weight: 1
-  - from: latency-ehanced-3
+    weight: 0.5
+  - from: latency-ehanced-1
     to: latency-ehanced-4
+    weight: 0.5
+  - from: latency-ehanced-2
+    to: latency-ehanced-5
+    weight: 0.5
+  - from: latency-ehanced-2
+    to: latency-ehanced-6
+    weight: 0.5
+  - from: latency-ehanced-3
+    to: latency-ehanced-7
     weight: 1
   - from: latency-ehanced-4
-    to: latency-ehanced-5
+    to: latency-ehanced-7
     weight: 1
   - from: latency-ehanced-5
-    to: latency-ehanced-6
+    to: latency-ehanced-7
     weight: 1
   - from: latency-ehanced-6
     to: latency-ehanced-7
@@ -120,11 +136,11 @@ controller:
     fdown: 0.4
   # #############################
     wsla_mode: e2e # local, e2e
-    wsla: 1500
+    wsla: 2000
     rebalancing_time: 1
     time_to_start_consumer: 3
     initial_size: 1
-    scaling_strategy: reactive # naive, ehanced, burst, reactive 
+    scaling_strategy: burst # naive, ehanced, burst, reactive 
     metrics:
       request_time_range: 4
       request_time_unit: "s" # "s", "m", "h"
