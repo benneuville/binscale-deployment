@@ -23,6 +23,18 @@ The goal of this repository is to experiment the Bin Pack autoscaler solution in
 - [/scripts](https://github.com/benneuville/binscale-deployment/tree/master/scripts) folder which contains the following `.sh` files
 - [/experience](https://github.com/benneuville/binscale-deployment/tree/master/experience) contains [/generator/graphs](https://github.com/benneuville/binscale-deployment/tree/master/experience/generator/graphs) which define the graph toplogy and branching factor of experiments
 
+### Calculer le nombre optimal de réplicas
+
+Le script `scripts/optimal_replicas.py` estime, pour chaque échantillon, le nombre de réplicas requis pour traiter la charge :
+
+```powershell
+python scripts\optimal_replicas.py ".\repertoire-experience\experience.bs.yaml"
+```
+
+Le workload est lu dans `workload/` à partir du champ `input` du `.bs.yaml`. Pour chaque service, le processing rate est lu dans `params.processing_rate` (ou `params.consumption_rate`) et le nombre de partitions dans `params.partitions`. Les taux d'arrivée sont propagés dans le DAG en appliquant les poids des arêtes, puis répartis également entre les partitions. Une partition étant attribuée à un seul réplica, le script prend le plus grand nombre entier de partitions dont la charge tient sur un réplica, puis calcule le nombre minimal de réplicas nécessaires à leur affectation équilibrée. Si même une partition dépasse la capacité d'un réplica, le calcul s'arrête avec une erreur explicite.
+
+Le script ne lit pas les logs du controller; la WSLA, le calcul du chemin critique, `fup` et `fdown` n'interviennent pas non plus. Le CSV contient les taux d'arrivée propagés, le processing rate configuré, le nombre de partitions et les réplicas par service, leur total, ainsi que les réplicas-minutes cumulés sur l'expérience (`delay_ms`).
+
 ### MULTI-NODES cluster scripts
 - `multinode-complete-deployment.sh`: deploy complete experimentations on Grid'5000, and analyse results (logs)
 - `multinode-master.sh`: deploy master-node
