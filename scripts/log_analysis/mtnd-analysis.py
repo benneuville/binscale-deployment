@@ -1165,6 +1165,13 @@ def plot_latency_by_group(waiting_scale, di, min_time, max_time, grouped_data, n
             frameon=False,
             fontsize=10,
         )
+        legend_ax.legend(
+            lines1 + lines3 + lines4,
+            labels1 + labels3 + labels4,
+            loc="center right",
+            frameon=False,
+            fontsize=10,
+        )
 
         filename = f"latency_and_consumers_group_{group}_sleep_wait_time.png"
         plt.savefig(filename)
